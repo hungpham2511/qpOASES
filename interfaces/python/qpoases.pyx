@@ -34,6 +34,7 @@ import numpy as np
 cimport numpy as np
 
 from cython.operator cimport dereference as deref
+from libc.stdint cimport int64_t
 
 cimport qpoases
 
@@ -385,7 +386,7 @@ cdef class PyOptions:
 
 cdef class PyQProblemB:
     cdef QProblemB *thisptr      # hold a C++ instance which we're wrapping
-    def __cinit__(self, long nV):
+    def __cinit__(self, int64_t nV):
         # FIXME: allow other HessianTypes!
         self.thisptr = new QProblemB(nV, HST_UNKNOWN, BT_TRUE)
     def __dealloc__(self):
@@ -404,9 +405,9 @@ cdef class PyQProblemB:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
             nWSR_tmp = nWSR
 
@@ -447,9 +448,9 @@ cdef class PyQProblemB:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
             nWSR_tmp = nWSR#np.asarray(nWSR, dtype=int)
 
@@ -501,7 +502,7 @@ cdef class PyQProblemB:
 
 cdef class PyQProblem:
     cdef QProblem *thisptr      # hold a C++ instance which we're wrapping
-    def __cinit__(self, long nV, long nC):
+    def __cinit__(self, int64_t nV, int64_t nC):
         self.thisptr = new QProblem(nV, nC, HST_UNKNOWN, BT_TRUE)
     def __dealloc__(self):
         del self.thisptr
@@ -522,9 +523,9 @@ cdef class PyQProblem:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
             nWSR_tmp = nWSR
 
@@ -574,9 +575,9 @@ cdef class PyQProblem:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
             nWSR_tmp = nWSR
 
@@ -624,7 +625,7 @@ cdef class PyQProblem:
 
 cdef class PySQProblem:
     cdef SQProblem *thisptr      # hold a C++ instance which we're wrapping
-    def __cinit__(self, long nV, long nC):
+    def __cinit__(self, int64_t nV, int64_t nC):
         self.thisptr = new SQProblem(nV, nC, HST_UNKNOWN, BT_TRUE)
     def __dealloc__(self):
         del self.thisptr
@@ -645,11 +646,11 @@ cdef class PySQProblem:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
-            nWSR_tmp = np.asarray(nWSR, dtype=long)
+            nWSR_tmp = np.asarray(nWSR, dtype=np.int64)
 
         if cputime > 1.e-16:
             # enable cputime as return value in argument list
@@ -698,9 +699,9 @@ cdef class PySQProblem:
         cdef np.ndarray cput_tmp
 
         # enable nWSR as return value in argument list
-        if isinstance(nWSR, long) or isinstance(nWSR, int):
+        if isinstance(nWSR, int):
             deprecation_warning_nWSR()
-            nWSR_tmp = np.array([nWSR], dtype=long)
+            nWSR_tmp = np.array([nWSR], dtype=np.int64)
         else:
             nWSR_tmp = nWSR
 
@@ -862,7 +863,7 @@ cpdef py_runOqpBenchmark(path,               # Full path of the benchmark files 
                          isSparse,           # Shall convert matrices to sparse format before solution?
                          useHotstarts,       # Shall QP solution be hotstarted?
                          PyOptions options,  # QP solver options to be used while solving benchmark problems.
-                         long maxAllowedNWSR, # Maximum number of working set recalculations to be performed.
+                         int maxAllowedNWSR, # Maximum number of working set recalculations to be performed.
                          double maxCPUTime,  # Maximum allowed CPU time for qp solving.
                          ):
     """run a QP benchmark example"""
@@ -894,8 +895,8 @@ cpdef py_runOqpBenchmark(path,               # Full path of the benchmark files 
            maxStationarity, maxFeasibility, maxComplementarity
 
 """
-def py_getKktViolation(long nV,                             # Number of variables.
-                       long nC,                             # Number of constraints.
+def py_getKktViolation(int64_t nV,                             # Number of variables.
+                       int64_t nC,                             # Number of constraints.
                        np.ndarray[np.double_t, ndim=2] H,   # Hessian matrix.
                        np.ndarray[np.double_t, ndim=1] g,   # Sequence of gradient vectors.
                        np.ndarray[np.double_t, ndim=2] A,   # Constraint matrix.

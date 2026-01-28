@@ -65,7 +65,7 @@ if os.name == 'posix':
     extra_params['runtime_library_dirs'] = extra_params['library_dirs']
 
 ext_modules = [
-    Extension("qpoases",  ["qpoases.pyx", "qpoases.pxd"],   **extra_params),
+    Extension("qpoases",  ["qpoases.pyx"],   **extra_params),
 ]
 
 setup(
